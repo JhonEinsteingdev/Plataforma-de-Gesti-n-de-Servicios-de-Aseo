@@ -134,6 +134,31 @@ async function sembrarServiciosDemo() {
     });
     console.log("  ✓ solicitud de demo para hogar@demo.co");
   }
+
+  // Turno de hoy (8:00–16:00) en el edificio para el trabajador de demo, para probar la marcación.
+  const trabajador = await prisma.usuario.findUnique({ where: { email: "trabajador@demo.co" } });
+  const edificio = await prisma.sede.findUnique({
+    where: { clienteId_nombre: { clienteId: empresa.id, nombre: "Edificio Los Pinos" } },
+  });
+  if (trabajador && edificio) {
+    const hoy = diaBogota(new Date());
+    const inicio = fechaHoraBogota(hoy, "08:00");
+    const yaTiene = await prisma.turno.count({ where: { trabajadorId: trabajador.id, inicio } });
+    if (!yaTiene) {
+      const tipo = await prisma.tipoServicio.findUniqueOrThrow({ where: { nombre: "Aseo general" } });
+      await prisma.turno.create({
+        data: {
+          sedeId: edificio.id,
+          tipoServicioId: tipo.id,
+          trabajadorId: trabajador.id,
+          inicio,
+          fin: fechaHoraBogota(hoy, "16:00"),
+          estado: "ASIGNADO",
+        },
+      });
+      console.log("  ✓ turno de hoy para trabajador@demo.co");
+    }
+  }
 }
 
 main()
