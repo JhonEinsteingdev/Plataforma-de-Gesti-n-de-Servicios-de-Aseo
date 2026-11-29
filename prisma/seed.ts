@@ -19,6 +19,8 @@ const USUARIOS_DEMO: Array<{ nombre: string; email: string; rol: Rol }> = [
   { nombre: "Sergio Supervisor", email: "supervisor@demo.co", rol: "SUPERVISOR" },
   { nombre: "Tatiana Talento Humano", email: "talento@demo.co", rol: "TALENTO_HUMANO" },
   { nombre: "Luz Trabajadora", email: "trabajador@demo.co", rol: "TRABAJADOR" },
+  { nombre: "Marta Rodríguez", email: "trabajador2@demo.co", rol: "TRABAJADOR" },
+  { nombre: "Rosa Pérez", email: "trabajador3@demo.co", rol: "TRABAJADOR" },
   { nombre: "Hugo Hogar", email: "hogar@demo.co", rol: "CLIENTE_HOGAR" },
   { nombre: "Edificio Los Pinos", email: "empresa@demo.co", rol: "CLIENTE_EMPRESA" },
 ];
