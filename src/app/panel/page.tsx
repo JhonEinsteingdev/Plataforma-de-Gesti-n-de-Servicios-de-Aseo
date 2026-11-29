@@ -1,0 +1,69 @@
+import Link from "next/link";
+import { Alerta } from "@/components/formulario";
+import { navegacionPara, tienePermiso, type Permiso } from "@/modulos/seguridad/permisos";
+import { ETIQUETAS_ROL } from "@/modulos/seguridad/roles";
+import { requerirUsuario } from "@/modulos/seguridad/sesion";
+
+// Módulos que llegarán en las siguientes fases, para que cada rol vea qué tendrá disponible.
+const PROXIMOS: Array<{ permiso: Permiso; titulo: string }> = [
+  { permiso: "servicios.solicitar", titulo: "Solicitar servicios de aseo" },
+  { permiso: "agenda.propia", titulo: "Mi agenda de turnos" },
+  { permiso: "asistencia.marcar", titulo: "Marcar llegada y salida" },
+  { permiso: "agenda.asignar", titulo: "Agenda y asignación" },
+  { permiso: "clientes.gestionar", titulo: "Clientes y sedes" },
+  { permiso: "contratos.gestionar", titulo: "Contratos y planes" },
+  { permiso: "trabajadores.gestionar", titulo: "Trabajadores" },
+  { permiso: "calidad.inspeccionar", titulo: "Inspecciones de calidad" },
+];
+
+export default async function PaginaPanel({
+  searchParams,
+}: {
+  searchParams: Promise<{ denegado?: string }>;
+}) {
+  const usuario = await requerirUsuario();
+  const { denegado } = await searchParams;
+  const disponibles = navegacionPara(usuario.rol).filter((i) => i.href !== "/panel");
+  const proximos = PROXIMOS.filter((m) => tienePermiso(usuario.rol, m.permiso));
+
+  return (
+    <div className="space-y-8">
+      {denegado && <Alerta tipo="error">No tienes permiso para acceder a esa sección.</Alerta>}
+
+      <section>
+        <h1 className="text-2xl font-semibold">Hola, {usuario.nombre}</h1>
+        <p className="text-slate-600">Ingresaste como {ETIQUETAS_ROL[usuario.rol]}.</p>
+      </section>
+
+      {disponibles.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-semibold">Disponible</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {disponibles.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-lg border border-slate-200 bg-white p-4 hover:border-teal-600"
+              >
+                {item.etiqueta}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {proximos.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-semibold">Próximamente</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {proximos.map((m) => (
+              <li key={m.permiso} className="rounded-lg border border-dashed border-slate-300 p-4 text-slate-500">
+                {m.titulo}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

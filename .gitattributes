@@ -1,0 +1,3 @@
+* text=auto
+# El script de arranque corre en Linux: siempre con fin de línea LF, aunque se clone en Windows.
+*.sh text eol=lf

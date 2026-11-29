@@ -1,0 +1,37 @@
+# Demo local: `docker compose up --build` y abre http://localhost:3000
+# Las credenciales de aquí son SOLO para la demo local. No las uses en producción.
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: aseo
+      POSTGRES_PASSWORD: aseo
+      POSTGRES_DB: aseo
+    volumes:
+      - datos-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aseo -d aseo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://aseo:aseo@db:5432/aseo?schema=public
+      # Para la demo hay un valor por defecto. Puedes definir el tuyo en un archivo .env (ver .env.example).
+      AUTH_SECRET: ${AUTH_SECRET:-secreto-solo-para-la-demo-local-no-usar-en-produccion}
+      AUTH_TRUST_HOST: "true"
+      ADMIN_NOMBRE: ${ADMIN_NOMBRE:-Administrador Demo}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@demo.co}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Demo1234}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  datos-db:

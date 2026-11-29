@@ -1,0 +1,62 @@
+// Esquema de base de datos — Módulo de seguridad y roles (Fase 1 del MVP)
+// Ver docs/diseno-modulos.md, sección 3.1
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Roles del sistema. Debe coincidir con ROLES en src/modulos/seguridad/roles.ts
+enum Rol {
+  ADMIN
+  COORDINADOR
+  SUPERVISOR
+  TALENTO_HUMANO
+  TRABAJADOR
+  CLIENTE_HOGAR
+  CLIENTE_EMPRESA
+}
+
+model Usuario {
+  id                       String      @id @default(cuid())
+  nombre                   String
+  email                    String      @unique
+  telefono                 String?
+  passwordHash             String      @map("password_hash")
+  rol                      Rol
+  activo                   Boolean     @default(true)
+  /// Intentos de login fallidos consecutivos (se reinicia al entrar o al bloquear)
+  intentosFallidos         Int         @default(0) @map("intentos_fallidos")
+  /// Si tiene fecha futura, la cuenta está bloqueada temporalmente
+  bloqueadoHasta           DateTime?   @map("bloqueado_hasta")
+  ultimoAcceso             DateTime?   @map("ultimo_acceso")
+  /// Ley 1581 de 2012 (Habeas Data): fecha en que aceptó el tratamiento de datos
+  aceptoTratamientoDatosEn DateTime?   @map("acepto_tratamiento_datos_en")
+  creadoEn                 DateTime    @default(now()) @map("creado_en")
+  actualizadoEn            DateTime    @updatedAt @map("actualizado_en")
+  auditorias               Auditoria[]
+
+  @@index([rol])
+  @@map("usuarios")
+}
+
+/// Registro de acciones sensibles (login, cambios de rol, creación de usuarios, etc.)
+model Auditoria {
+  id        String   @id @default(cuid())
+  usuarioId String?  @map("usuario_id")
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  accion    String
+  entidad   String
+  entidadId String?  @map("entidad_id")
+  detalle   Json?
+  ip        String?
+  creadoEn  DateTime @default(now()) @map("creado_en")
+
+  @@index([usuarioId])
+  @@index([creadoEn])
+  @@map("auditoria")
+}
