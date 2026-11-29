@@ -158,8 +158,22 @@ model Turno {
   inicio         DateTime
   fin            DateTime
   estado         EstadoTurno  @default(SIN_ASIGNAR)
-  creadoEn       DateTime     @default(now()) @map("creado_en")
-  actualizadoEn  DateTime     @updatedAt @map("actualizado_en")
+
+  // Marcación de asistencia (HU-05)
+  llegadaEn        DateTime? @map("llegada_en")
+  llegadaLatitud   Float?    @map("llegada_latitud")
+  llegadaLongitud  Float?    @map("llegada_longitud")
+  /// Distancia en metros entre la marcación de llegada y la sede
+  llegadaDistancia Int?      @map("llegada_distancia")
+  salidaEn         DateTime? @map("salida_en")
+  salidaLatitud    Float?    @map("salida_latitud")
+  salidaLongitud   Float?    @map("salida_longitud")
+  /// La marcación quedó señalada para que el coordinador la revise
+  requiereRevision Boolean   @default(false) @map("requiere_revision")
+  motivoRevision   String?   @map("motivo_revision")
+
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
 
   @@index([trabajadorId, inicio])
   @@index([estado, inicio])
