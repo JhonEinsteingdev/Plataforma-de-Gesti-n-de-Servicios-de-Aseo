@@ -84,7 +84,7 @@ describe("navegacionPara", () => {
     ]);
   });
 
-  it("un trabajador solo ve Inicio", () => {
-    expect(navegacionPara("TRABAJADOR").map((i) => i.href)).toEqual(["/panel"]);
+  it("un trabajador ve Inicio y su agenda", () => {
+    expect(navegacionPara("TRABAJADOR").map((i) => i.href)).toEqual(["/panel", "/panel/mi-agenda"]);
   });
 });

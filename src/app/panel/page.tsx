@@ -9,8 +9,6 @@ import { requerirUsuario } from "@/modulos/seguridad/sesion";
 
 // Módulos que llegarán en las siguientes fases, para que cada rol vea qué tendrá disponible.
 const PROXIMOS: Array<{ permiso: Permiso; titulo: string }> = [
-  { permiso: "agenda.propia", titulo: "Mi agenda de turnos" },
-  { permiso: "asistencia.marcar", titulo: "Marcar llegada y salida" },
   { permiso: "clientes.gestionar", titulo: "Clientes y sedes" },
   { permiso: "contratos.gestionar", titulo: "Contratos y planes" },
   { permiso: "trabajadores.gestionar", titulo: "Trabajadores" },
