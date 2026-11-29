@@ -6,7 +6,6 @@ import { requerirUsuario } from "@/modulos/seguridad/sesion";
 
 // Módulos que llegarán en las siguientes fases, para que cada rol vea qué tendrá disponible.
 const PROXIMOS: Array<{ permiso: Permiso; titulo: string }> = [
-  { permiso: "servicios.solicitar", titulo: "Solicitar servicios de aseo" },
   { permiso: "agenda.propia", titulo: "Mi agenda de turnos" },
   { permiso: "asistencia.marcar", titulo: "Marcar llegada y salida" },
   { permiso: "agenda.asignar", titulo: "Agenda y asignación" },
@@ -33,6 +32,14 @@ export default async function PaginaPanel({
       <section>
         <h1 className="text-2xl font-semibold">Hola, {usuario.nombre}</h1>
         <p className="text-slate-600">Ingresaste como {ETIQUETAS_ROL[usuario.rol]}.</p>
+        {tienePermiso(usuario.rol, "servicios.solicitar") && (
+          <Link
+            href="/panel/solicitudes/nueva"
+            className="mt-4 inline-block rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+          >
+            Solicitar servicio de aseo
+          </Link>
+        )}
       </section>
 
       {disponibles.length > 0 && (

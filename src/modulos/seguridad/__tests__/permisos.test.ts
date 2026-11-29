@@ -48,6 +48,15 @@ describe("permisoParaRuta", () => {
     expect(permisoParaRuta("/panel/usuarios")).toBe("usuarios.ver");
     expect(permisoParaRuta("/panel/usuarios/123")).toBe("usuarios.ver");
     expect(permisoParaRuta("/panel/auditoria")).toBe("auditoria.ver");
+    expect(permisoParaRuta("/panel/solicitudes")).toBe("solicitudes.ver");
+    expect(permisoParaRuta("/panel/solicitudes/abc")).toBe("solicitudes.ver");
+    expect(permisoParaRuta("/panel/solicitudes/nueva")).toBe("servicios.solicitar");
+  });
+
+  it("solo los clientes pueden crear solicitudes; el coordinador las ve todas", () => {
+    expect(tienePermiso("COORDINADOR", "servicios.solicitar")).toBe(false);
+    expect(tienePermiso("COORDINADOR", "solicitudes.ver_todas")).toBe(true);
+    expect(tienePermiso("CLIENTE_HOGAR", "solicitudes.ver_todas")).toBe(false);
   });
 
   it("no confunde prefijos parecidos", () => {
@@ -57,8 +66,21 @@ describe("permisoParaRuta", () => {
 });
 
 describe("navegacionPara", () => {
-  it("el administrador ve todo el menú", () => {
-    expect(navegacionPara("ADMIN").map((i) => i.href)).toEqual(["/panel", "/panel/usuarios", "/panel/auditoria"]);
+  it("el administrador ve la administración y la bandeja de solicitudes", () => {
+    expect(navegacionPara("ADMIN").map((i) => i.href)).toEqual([
+      "/panel",
+      "/panel/solicitudes",
+      "/panel/usuarios",
+      "/panel/auditoria",
+    ]);
+  });
+
+  it("un cliente hogar ve sus solicitudes y direcciones", () => {
+    expect(navegacionPara("CLIENTE_HOGAR").map((i) => i.href)).toEqual([
+      "/panel",
+      "/panel/solicitudes",
+      "/panel/direcciones",
+    ]);
   });
 
   it("un trabajador solo ve Inicio", () => {

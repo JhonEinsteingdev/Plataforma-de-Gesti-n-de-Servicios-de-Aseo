@@ -25,6 +25,9 @@ export const PERMISOS = {
   "trabajadores.gestionar": ["ADMIN", "TALENTO_HUMANO"],
   "nomina.gestionar": ["ADMIN", "TALENTO_HUMANO"],
   "servicios.solicitar": ["CLIENTE_HOGAR", "CLIENTE_EMPRESA"],
+  "solicitudes.ver": ["ADMIN", "COORDINADOR", "CLIENTE_HOGAR", "CLIENTE_EMPRESA"],
+  /** Ver las solicitudes de todos los clientes (bandeja del coordinador). */
+  "solicitudes.ver_todas": ["ADMIN", "COORDINADOR"],
 } as const satisfies Record<string, readonly Rol[]>;
 
 export type Permiso = keyof typeof PERMISOS;
@@ -41,6 +44,9 @@ export function tienePermiso(rol: Rol | null | undefined, permiso: Permiso): boo
 export const RUTAS_PROTEGIDAS: ReadonlyArray<{ prefijo: string; permiso: Permiso }> = [
   { prefijo: "/panel/usuarios", permiso: "usuarios.ver" },
   { prefijo: "/panel/auditoria", permiso: "auditoria.ver" },
+  { prefijo: "/panel/direcciones", permiso: "servicios.solicitar" },
+  { prefijo: "/panel/solicitudes/nueva", permiso: "servicios.solicitar" },
+  { prefijo: "/panel/solicitudes", permiso: "solicitudes.ver" },
   { prefijo: "/panel", permiso: "panel.ver" },
 ];
 
@@ -55,6 +61,8 @@ export function permisoParaRuta(pathname: string): Permiso | null {
 /** Elementos del menú del panel; cada uno se muestra solo si el rol tiene el permiso. */
 export const NAVEGACION: ReadonlyArray<{ href: string; etiqueta: string; permiso: Permiso }> = [
   { href: "/panel", etiqueta: "Inicio", permiso: "panel.ver" },
+  { href: "/panel/solicitudes", etiqueta: "Solicitudes", permiso: "solicitudes.ver" },
+  { href: "/panel/direcciones", etiqueta: "Mis direcciones", permiso: "servicios.solicitar" },
   { href: "/panel/usuarios", etiqueta: "Usuarios", permiso: "usuarios.ver" },
   { href: "/panel/auditoria", etiqueta: "Auditoría", permiso: "auditoria.ver" },
 ];
