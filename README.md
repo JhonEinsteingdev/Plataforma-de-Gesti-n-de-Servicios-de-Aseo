@@ -1,4 +1,4 @@
-# Plataforma de servicios de aseo · Demo
+# Plataforma de servicios de aseo · Demo version 1
 
 Demo de un sistema de gestión para una **empresa de aseo en Colombia**. La empresa emplea a su personal
 (paga nómina y prestaciones) y lo asigna a **hogares** y **edificios u oficinas** que contratan el servicio.
