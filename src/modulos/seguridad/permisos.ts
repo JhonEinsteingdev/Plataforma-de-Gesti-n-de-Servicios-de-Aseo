@@ -44,6 +44,7 @@ export function tienePermiso(rol: Rol | null | undefined, permiso: Permiso): boo
 export const RUTAS_PROTEGIDAS: ReadonlyArray<{ prefijo: string; permiso: Permiso }> = [
   { prefijo: "/panel/usuarios", permiso: "usuarios.ver" },
   { prefijo: "/panel/auditoria", permiso: "auditoria.ver" },
+  { prefijo: "/panel/turnos", permiso: "agenda.asignar" },
   { prefijo: "/panel/direcciones", permiso: "servicios.solicitar" },
   { prefijo: "/panel/solicitudes/nueva", permiso: "servicios.solicitar" },
   { prefijo: "/panel/solicitudes", permiso: "solicitudes.ver" },
@@ -62,6 +63,7 @@ export function permisoParaRuta(pathname: string): Permiso | null {
 export const NAVEGACION: ReadonlyArray<{ href: string; etiqueta: string; permiso: Permiso }> = [
   { href: "/panel", etiqueta: "Inicio", permiso: "panel.ver" },
   { href: "/panel/solicitudes", etiqueta: "Solicitudes", permiso: "solicitudes.ver" },
+  { href: "/panel/turnos", etiqueta: "Turnos", permiso: "agenda.asignar" },
   { href: "/panel/direcciones", etiqueta: "Mis direcciones", permiso: "servicios.solicitar" },
   { href: "/panel/usuarios", etiqueta: "Usuarios", permiso: "usuarios.ver" },
   { href: "/panel/auditoria", etiqueta: "Auditoría", permiso: "auditoria.ver" },

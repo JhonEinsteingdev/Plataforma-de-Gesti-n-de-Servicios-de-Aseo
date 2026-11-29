@@ -70,6 +70,7 @@ describe("navegacionPara", () => {
     expect(navegacionPara("ADMIN").map((i) => i.href)).toEqual([
       "/panel",
       "/panel/solicitudes",
+      "/panel/turnos",
       "/panel/usuarios",
       "/panel/auditoria",
     ]);
