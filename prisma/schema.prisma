@@ -39,6 +39,9 @@ model Usuario {
   creadoEn                 DateTime    @default(now()) @map("creado_en")
   actualizadoEn            DateTime    @updatedAt @map("actualizado_en")
   auditorias               Auditoria[]
+  sedes                    Sede[]      @relation("SedesCliente")
+  solicitudes              Solicitud[] @relation("SolicitudesCliente")
+  turnos                   Turno[]     @relation("TurnosTrabajador")
 
   @@index([rol])
   @@map("usuarios")
@@ -59,4 +62,106 @@ model Auditoria {
   @@index([usuarioId])
   @@index([creadoEn])
   @@map("auditoria")
+}
+
+// ─── Servicios (HU-03) ────────────────────────────────────────────────────────
+
+enum EstadoSolicitud {
+  PENDIENTE
+  ASIGNADA
+  EN_CURSO
+  COMPLETADA
+  CANCELADA
+}
+
+enum EstadoTurno {
+  SIN_ASIGNAR
+  ASIGNADO
+  EN_CURSO
+  COMPLETADO
+  CANCELADO
+}
+
+/// Dirección donde se presta el servicio (casa, edificio, oficina) de un cliente.
+model Sede {
+  id           String      @id @default(cuid())
+  clienteId    String      @map("cliente_id")
+  cliente      Usuario     @relation("SedesCliente", fields: [clienteId], references: [id], onDelete: Cascade)
+  nombre       String
+  direccion    String
+  barrio       String?
+  ciudad       String
+  indicaciones String?
+  /// Coordenadas opcionales; se usan para validar la marcación de asistencia.
+  latitud      Float?
+  longitud     Float?
+  creadoEn     DateTime    @default(now()) @map("creado_en")
+  solicitudes  Solicitud[]
+  turnos       Turno[]
+
+  @@unique([clienteId, nombre])
+  @@map("sedes")
+}
+
+/// Catálogo de servicios con su tarifa por hora en pesos colombianos.
+model TipoServicio {
+  id          String      @id @default(cuid())
+  nombre      String      @unique
+  descripcion String
+  tarifaHora  Int         @map("tarifa_hora")
+  activo      Boolean     @default(true)
+  solicitudes Solicitud[]
+  turnos      Turno[]
+
+  @@map("tipos_servicio")
+}
+
+/// Servicio puntual pedido por un cliente.
+model Solicitud {
+  id               String          @id @default(cuid())
+  clienteId        String          @map("cliente_id")
+  cliente          Usuario         @relation("SolicitudesCliente", fields: [clienteId], references: [id])
+  sedeId           String          @map("sede_id")
+  sede             Sede            @relation(fields: [sedeId], references: [id])
+  tipoServicioId   String          @map("tipo_servicio_id")
+  tipoServicio     TipoServicio    @relation(fields: [tipoServicioId], references: [id])
+  inicio           DateTime
+  duracionHoras    Int             @map("duracion_horas")
+  /// Valor cotizado en COP
+  valor            Int
+  estado           EstadoSolicitud @default(PENDIENTE)
+  observaciones    String?
+  canceladaEn      DateTime?       @map("cancelada_en")
+  /// Valor cobrado por cancelar (0 si se canceló con la anticipación suficiente)
+  cargoCancelacion Int?            @map("cargo_cancelacion")
+  creadoEn         DateTime        @default(now()) @map("creado_en")
+  actualizadoEn    DateTime        @updatedAt @map("actualizado_en")
+  turno            Turno?
+
+  @@index([clienteId])
+  @@index([estado, inicio])
+  @@map("solicitudes")
+}
+
+/// Unidad de trabajo: un trabajador en una sede durante un horario.
+/// Nace de una solicitud o de un contrato (estos últimos, por ahora, solo en los datos de demo).
+model Turno {
+  id             String       @id @default(cuid())
+  sedeId         String       @map("sede_id")
+  sede           Sede         @relation(fields: [sedeId], references: [id])
+  tipoServicioId String       @map("tipo_servicio_id")
+  tipoServicio   TipoServicio @relation(fields: [tipoServicioId], references: [id])
+  solicitudId    String?      @unique @map("solicitud_id")
+  solicitud      Solicitud?   @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+  trabajadorId   String?      @map("trabajador_id")
+  trabajador     Usuario?     @relation("TurnosTrabajador", fields: [trabajadorId], references: [id])
+  inicio         DateTime
+  fin            DateTime
+  estado         EstadoTurno  @default(SIN_ASIGNAR)
+  creadoEn       DateTime     @default(now()) @map("creado_en")
+  actualizadoEn  DateTime     @updatedAt @map("actualizado_en")
+
+  @@index([trabajadorId, inicio])
+  @@index([estado, inicio])
+  @@map("turnos")
 }
